@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 4b7d95c3f9e827843a58a2132bb24e7d
+guid: cc5c53eccbced5345a51efa301fcd653
 ScriptedImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -127,9 +127,9 @@ ScriptedImporter:
     tessellationDetail: 0
     uvTransform: {x: 0, y: 0}
   animatedSpriteImportData:
-  - name: Evade Button Simple
+  - name: Skills Button Simple
     originalName: 
-    pivot: {x: 0.5135135, y: -2.75}
+    pivot: {x: 0.5, y: -2.5714288}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,9 +137,9 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 37
-      height: 8
-    spriteID: 888e5d5fa9653a64cbdbdd75815a696b
+      width: 44
+      height: 7
+    spriteID: 4c3b57f86c9da0b41afa1e552ef9e390
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -153,25 +153,25 @@ ScriptedImporter:
   asepriteLayers:
   - layerIndex: 0
     uuid:
-      value0: 931331603
+      value0: 3527448626
       value1: 0
       value2: 0
       value3: 0
     guid: 0
-    name: Evade Button Simple
+    name: Skills Button Simple
     layerFlags: 0
     layerType: 0
     blendMode: 0
     cells:
-    - name: Evade Button Simple
+    - name: Skills Button Simple
       frameIndex: 0
       additiveSortOrder: 0
       cellRect:
-        x: 13
-        y: 22
-        width: 37
-        height: 8
-      spriteId: 888e5d5fa9653a64cbdbdd75815a696b
+        x: 10
+        y: 18
+        width: 44
+        height: 7
+      spriteId: 4c3b57f86c9da0b41afa1e552ef9e390
     linkedCells: []
     tileCells: []
     tileSetIndex: 0

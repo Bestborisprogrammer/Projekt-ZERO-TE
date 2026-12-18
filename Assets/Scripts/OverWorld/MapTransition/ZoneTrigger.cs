@@ -10,6 +10,7 @@ public class ZoneTrigger : MonoBehaviour
     [Header("Return Teleport")]
     [Tooltip("Allows the destination area to teleport the player back to this ZoneTrigger.")]
     public bool destinationCanTeleportBack = false;
+    public Transform returnSpawnPoint;
 
     [Tooltip("The trigger collider at the destination that should teleport the player back.")]
     public Collider2D destinationReturnCollider;
@@ -154,10 +155,10 @@ public class ZoneTrigger : MonoBehaviour
         });
 
         float totalFade =
-            FadeTransition.Instance.fadeDuration + 0.15f;
+    FadeTransition.Instance.fadeDuration * 2f + 0.1f;
 
+        Invoke(nameof(ResetTransition), totalFade);
         Invoke(nameof(UnfreezePlayer), totalFade);
-        Invoke(nameof(ResetTransition), totalFade + 0.3f);
     }
 
     // Called by DestinationReturnTeleport when the player enters
@@ -171,7 +172,9 @@ public class ZoneTrigger : MonoBehaviour
             return;
 
         // The return teleport target is this ZoneTrigger's own position.
-        Vector3 target = transform.position;
+        Vector3 target = returnSpawnPoint != null
+    ?       returnSpawnPoint.position
+    :       transform.position;
 
         isTransitioning = true;
 
@@ -201,10 +204,10 @@ public class ZoneTrigger : MonoBehaviour
         });
 
         float totalFade =
-            FadeTransition.Instance.fadeDuration + 0.15f;
+    FadeTransition.Instance.fadeDuration * 2f + 0.1f;
 
+        Invoke(nameof(ResetTransition), totalFade);
         Invoke(nameof(UnfreezePlayer), totalFade);
-        Invoke(nameof(ResetTransition), totalFade + 0.3f);
     }
 
     void UnfreezePlayer()
