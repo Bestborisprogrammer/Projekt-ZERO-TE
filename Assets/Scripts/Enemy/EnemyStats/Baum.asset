@@ -10,22 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 349a4d0a74bff2e4fa15891083cd5fb8, type: 3}
-  m_Name: TempHirose
+  m_Name: Baum
   m_EditorClassIdentifier: 
-  enemyName: Hirose
-  sprite: {fileID: 7884561506904143944, guid: 42b21f83d71b8c248be7964d1821a046, type: 3}
+  enemyName: Tree
+  sprite: {fileID: -2423643006674520593, guid: 42749d0e38b787046932ab363a35cdf3, type: 3}
   level: 1
-  maxHP: 5000
-  attack: 8
-  defense: 3
-  speed: 5
+  maxHP: 50
+  attack: 16
+  defense: 4
+  speed: 1
   maxMana: 20
   critRate: 0.05
   critDamage: 1.5
   affinities: 
   combatStyle: 0
-  spells: []
+  spells:
+  - {fileID: 11400000, guid: 142405572d170d8458d836788f895c74, type: 2}
   xpReward: 30
-  goldReward: 10
+  goldReward: 50
   itemDrops: []
   gearDrops: []
