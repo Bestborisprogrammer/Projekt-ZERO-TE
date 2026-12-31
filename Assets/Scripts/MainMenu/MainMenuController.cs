@@ -6,11 +6,12 @@ using TMPro;
 
 public class MainMenuController : MonoBehaviour
 {
-    private enum State { Intro, Transition, Menu }
+    private enum State { Intro, Transition, Menu, Story }
 
     [Header("Screens")]
     public GameObject introScreen;
     public GameObject mainMenuScreen;
+    public GameObject storyIntroPanel;
 
     [Header("Backgrounds")]
     public RectTransform introBackground;
@@ -84,14 +85,46 @@ public class MainMenuController : MonoBehaviour
 
     void Update()
     {
-        if (state == State.Intro && !transitioning)
-            if (Input.anyKeyDown)
-                StartCoroutine(Transition());
+        if (transitioning) return;
+
+        if (state == State.Intro && Input.anyKeyDown)
+        {
+            StartCoroutine(Transition());
+        }
+        else if (state == State.Story)
+        {
+            if (Input.GetKeyDown(KeyCode.E) ||
+                Input.GetMouseButtonDown(0))
+            {
+                transitioning = true;
+                StartGameAfterStory();
+            }
+        }
     }
 
     // ── BUTTONS ──────────────────────────────────────────────────────────────
 
     public void StartGame()
+    {
+        if (transitioning || state != State.Menu)
+            return;
+
+        transitioning = true;
+
+        StartCoroutine(TransitionThenAction(() =>
+        {
+            mainMenuScreen.SetActive(false);
+            storyIntroPanel.SetActive(true);
+
+            if (transitionOverlay != null)
+                transitionOverlay.gameObject.SetActive(false);
+
+            state = State.Story;
+            transitioning = false;
+        }));
+    }
+
+    public void StartGameAfterStory()
     {
         Debug.Log("[MAINMENU] New Game");
         StartCoroutine(TransitionThenAction(() =>
