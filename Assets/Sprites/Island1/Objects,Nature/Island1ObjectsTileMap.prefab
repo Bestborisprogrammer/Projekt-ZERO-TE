@@ -42,7 +42,7 @@ GameObject:
   - component: {fileID: 721493327780570349}
   - component: {fileID: 1945055069936136672}
   m_Layer: 0
-  m_Name: ObjectsTileMap
+  m_Name: Island1ObjectsTileMap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

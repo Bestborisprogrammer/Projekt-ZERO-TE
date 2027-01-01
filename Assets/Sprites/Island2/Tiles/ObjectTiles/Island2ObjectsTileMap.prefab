@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1 &442638816082623967
+--- !u!1 &4243919918171973527
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8,9 +8,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 176137872771594427}
-  - component: {fileID: 7494070609748842713}
-  - component: {fileID: 3105348642580807963}
+  - component: {fileID: 9118804077531035165}
+  - component: {fileID: 2927181010473931205}
+  - component: {fileID: 6917447554554633754}
   m_Layer: 0
   m_Name: Layer1
   m_TagString: Untagged
@@ -18,51 +18,61 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &176137872771594427
+--- !u!4 &9118804077531035165
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 442638816082623967}
+  m_GameObject: {fileID: 4243919918171973527}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5792598426321337854}
+  m_Father: {fileID: 4871082431536961749}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1839735485 &7494070609748842713
+--- !u!1839735485 &2927181010473931205
 Tilemap:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 442638816082623967}
+  m_GameObject: {fileID: 4243919918171973527}
   m_Enabled: 1
   m_Tiles:
-  - first: {x: -1, y: -1, z: 0}
+  - first: {x: -4, y: 3, z: 0}
     second:
       serializedVersion: 2
-      m_TileIndex: 2
-      m_TileSpriteIndex: 2
+      m_TileIndex: 5
+      m_TileSpriteIndex: 5
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 1073741825
-  - first: {x: -1, y: 0, z: 0}
+  - first: {x: -3, y: 3, z: 0}
     second:
       serializedVersion: 2
-      m_TileIndex: 0
+      m_TileIndex: 2
       m_TileSpriteIndex: 0
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 1073741825
-  - first: {x: 0, y: 0, z: 0}
+  - first: {x: -2, y: 3, z: 0}
+    second:
+      serializedVersion: 2
+      m_TileIndex: 0
+      m_TileSpriteIndex: 2
+      m_TileMatrixIndex: 0
+      m_TileColorIndex: 0
+      m_TileObjectToInstantiateIndex: 65535
+      dummyAlignment: 0
+      m_AllTileFlags: 1073741825
+  - first: {x: -1, y: 3, z: 0}
     second:
       serializedVersion: 2
       m_TileIndex: 1
@@ -72,23 +82,55 @@ Tilemap:
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 1073741825
+  - first: {x: 0, y: 3, z: 0}
+    second:
+      serializedVersion: 2
+      m_TileIndex: 3
+      m_TileSpriteIndex: 3
+      m_TileMatrixIndex: 0
+      m_TileColorIndex: 0
+      m_TileObjectToInstantiateIndex: 65535
+      dummyAlignment: 0
+      m_AllTileFlags: 1073741825
+  - first: {x: 1, y: 3, z: 0}
+    second:
+      serializedVersion: 2
+      m_TileIndex: 4
+      m_TileSpriteIndex: 4
+      m_TileMatrixIndex: 0
+      m_TileColorIndex: 0
+      m_TileObjectToInstantiateIndex: 65535
+      dummyAlignment: 0
+      m_AllTileFlags: 1073741825
   m_AnimatedTiles: {}
   m_TileAssetArray:
   - m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 45609bf4958cbe549ae193fe30c5862b, type: 2}
+    m_Data: {fileID: 11400000, guid: e18ef64259e506c40ba4a97d03cfab16, type: 2}
   - m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: e71c4a2ae2f4fb84f9daaed6b3a271a3, type: 2}
+    m_Data: {fileID: 11400000, guid: 6c770a2f0db7ca440bd34628419bb34e, type: 2}
   - m_RefCount: 1
-    m_Data: {fileID: 11400000, guid: 1f03b84ed21d20a44aa49a1351ab57dc, type: 2}
+    m_Data: {fileID: 11400000, guid: 910202fc5d9bc3a4b82bc1c2d561a725, type: 2}
+  - m_RefCount: 1
+    m_Data: {fileID: 11400000, guid: f9e8d5c676e1805498c98287fb8a9fb7, type: 2}
+  - m_RefCount: 1
+    m_Data: {fileID: 11400000, guid: aec0baaecee3b994f8fd505d0c4afab1, type: 2}
+  - m_RefCount: 1
+    m_Data: {fileID: 11400000, guid: e6ce95a8a8455f84994ec7bd388098e8, type: 2}
   m_TileSpriteArray:
   - m_RefCount: 1
-    m_Data: {fileID: 6787884918951443632, guid: b7e520d106ab41848ba3757e90f0530d, type: 3}
+    m_Data: {fileID: -4115206083772893828, guid: 7a85edf8789f3bf4c95fa4d363f3d59c, type: 3}
   - m_RefCount: 1
-    m_Data: {fileID: -7490849888578760967, guid: b7e520d106ab41848ba3757e90f0530d, type: 3}
+    m_Data: {fileID: 7870008492363205858, guid: d79bbb2a9be9e644595b39ee6a00c37c, type: 3}
   - m_RefCount: 1
-    m_Data: {fileID: 2584685495046806126, guid: 52c7329ddb95cb846a15077ca592069c, type: 3}
+    m_Data: {fileID: 1556922676783905856, guid: 8f3f11613e2f41648a14f7d595825ed7, type: 3}
+  - m_RefCount: 1
+    m_Data: {fileID: 4541219810500530427, guid: 623f0dc92de418a4da352f726d7ecf45, type: 3}
+  - m_RefCount: 1
+    m_Data: {fileID: 95183752490342408, guid: 599353edd540b5b48bf9567341008b52, type: 3}
+  - m_RefCount: 1
+    m_Data: {fileID: 2681843909137584410, guid: d0d6825bbb96a5747bcaa0455280f332, type: 3}
   m_TileMatrixArray:
-  - m_RefCount: 3
+  - m_RefCount: 6
     m_Data:
       e00: 1
       e01: 0
@@ -107,13 +149,13 @@ Tilemap:
       e32: 0
       e33: 1
   m_TileColorArray:
-  - m_RefCount: 3
+  - m_RefCount: 6
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Origin: {x: -1, y: -1, z: 0}
-  m_Size: {x: 2, y: 2, z: 1}
+  m_Origin: {x: -4, y: 3, z: 0}
+  m_Size: {x: 6, y: 1, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
   m_TileOrientation: 0
   m_TileOrientationMatrix:
@@ -133,13 +175,13 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
---- !u!483693784 &3105348642580807963
+--- !u!483693784 &6917447554554633754
 TilemapRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 442638816082623967}
+  m_GameObject: {fileID: 4243919918171973527}
   m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
@@ -185,7 +227,7 @@ TilemapRenderer:
   m_Mode: 0
   m_DetectChunkCullingBounds: 0
   m_MaskInteraction: 0
---- !u!1 &9065403653567594074
+--- !u!1 &4559360392569450523
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -193,44 +235,44 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 5792598426321337854}
-  - component: {fileID: 891510357242193485}
+  - component: {fileID: 4871082431536961749}
+  - component: {fileID: 6697272988796869473}
   m_Layer: 0
-  m_Name: GrassBorderTileMap
+  m_Name: Island2ObjectsTileMap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &5792598426321337854
+--- !u!4 &4871082431536961749
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9065403653567594074}
+  m_GameObject: {fileID: 4559360392569450523}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 176137872771594427}
+  - {fileID: 9118804077531035165}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!156049354 &891510357242193485
+--- !u!156049354 &6697272988796869473
 Grid:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9065403653567594074}
+  m_GameObject: {fileID: 4559360392569450523}
   m_Enabled: 1
-  m_CellSize: {x: 1, y: 1, z: 0}
+  m_CellSize: {x: 0.31, y: 0.41, z: 0}
   m_CellGap: {x: 0, y: 0, z: 0}
   m_CellLayout: 0
   m_CellSwizzle: 0
---- !u!114 &2006337897393152872
+--- !u!114 &6520649763005040168
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

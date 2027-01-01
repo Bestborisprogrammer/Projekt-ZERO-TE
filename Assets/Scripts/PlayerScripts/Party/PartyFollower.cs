@@ -21,7 +21,8 @@ public class PartyFollower : MonoBehaviour
     {
         if (target == null) return;
 
-        if (Vector3.Distance(target.position, lastPosition) > teleportDistance)
+        if (Vector3.Distance(target.position, lastPosition) > teleportDistance ||
+            Vector3.Distance(transform.position, target.position) > teleportDistance)
         {
             path.Clear();
             transform.position = target.position + Vector3.down * followDistance;

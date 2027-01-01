@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 6494620227202018455}
   - component: {fileID: 7535657103123360724}
   m_Layer: 0
-  m_Name: NewGrassTileMap
+  m_Name: GrassTileMap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
