@@ -1,5 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -433,8 +435,50 @@ public class CombatAnimator : MonoBehaviour
         }
         Debug.LogWarning($"[ANIM] SampleSprite: '{ClipName(clip)}' has no m_Sprite " +
             $"object-reference curve. Clip likely targets SpriteRenderer not Image.");
-#endif
         return null;
+#else
+        return SampleRuntimeSprite(img, clip, time);
+#endif
+    }
+
+    // Imported Aseprite clips animate SpriteRenderer.m_Sprite. Sample on a
+    // separate renderer so the clip cannot move or resize the combat UI.
+    private SpriteRenderer spriteSampler;
+    private PlayableGraph sampleGraph;
+    private AnimationPlayableOutput sampleOutput;
+    private readonly Dictionary<AnimationClip, AnimationClipPlayable> sampleClips = new();
+
+    void OnDestroy()
+    {
+        if (sampleGraph.IsValid()) sampleGraph.Destroy();
+    }
+
+    Sprite SampleRuntimeSprite(Image img, AnimationClip clip, float time)
+    {
+        if (spriteSampler == null)
+        {
+            var sample = new GameObject("Combat sprite sampler");
+            sample.transform.SetParent(transform, false);
+            spriteSampler = sample.AddComponent<SpriteRenderer>();
+            spriteSampler.forceRenderingOff = true;
+            var animator = sample.AddComponent<Animator>();
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            sampleGraph = PlayableGraph.Create("Combat sprites");
+            sampleGraph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+            sampleOutput = AnimationPlayableOutput.Create(sampleGraph, "Sprite", animator);
+            sampleGraph.Play();
+        }
+        if (!sampleClips.TryGetValue(clip, out var playable))
+        {
+            playable = AnimationClipPlayable.Create(sampleGraph, clip);
+            sampleClips.Add(clip, playable);
+        }
+        sampleOutput.SetSourcePlayable(playable);
+        playable.SetTime(Mathf.Clamp(time, 0f, clip.length - .0001f));
+        sampleGraph.Evaluate(0f);
+        var frame = spriteSampler.sprite;
+        if (frame != null) img.sprite = frame;
+        return frame;
     }
 
     // ── Movement ──────────────────────────────────────────────────────────────

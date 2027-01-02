@@ -11,6 +11,9 @@ public class CharacterStatsSO : ScriptableObject
     public Sprite portrait;
     public Sprite headPortrait;
 
+    [Header("Starting Equipment")]
+    public GearSO startingWeapon;
+
     [Header("Starting Level")]
     public int startingLevel = 1;
 

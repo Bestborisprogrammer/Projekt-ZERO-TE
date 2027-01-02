@@ -15,11 +15,12 @@ MonoBehaviour:
   characterName: Hirose
   portrait: {fileID: 7884561506904143944, guid: 42b21f83d71b8c248be7964d1821a046, type: 3}
   headPortrait: {fileID: 2378355503943272512, guid: d5c8eb7167e897d45b7fce5da898e35a, type: 3}
-  startingLevel: 2
-  maxHP: 52
+  startingWeapon: {fileID: 11400000, guid: 69c0190b9a2e34c44bee88f23ceefff4, type: 2}
+  startingLevel: 1
+  maxHP: 46
   attack: 6
-  defense: 2
-  speed: 6
+  defense: 3
+  speed: 7
   maxMana: 50
   magic: 13
   hpGrowth: 7
@@ -27,7 +28,7 @@ MonoBehaviour:
   defenseGrowth: 1
   speedGrowth: 2
   manaGrowth: 10
-  magicGrowth: 5
+  magicGrowth: 4
   baseXPToNextLevel: 100
   critRate: 0.05
   critDamage: 1.75
@@ -36,3 +37,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: bd5ce6a98b0049b438742aec25b46335, type: 2}
   - {fileID: 11400000, guid: 774a6db5da13e8c4bbe004dfe5efd7ae, type: 2}
   combatStyle: 1
+  animIdle: {fileID: -7572452545619268828, guid: 62543e1488970134c92d3991d4a801bb, type: 3}
+  animDash: {fileID: -4668830199036083435, guid: 22001a2853b97d0429a6780b7e655aa4, type: 3}
+  animAttack: {fileID: -1837774854569236168, guid: 8ddb6d53d3553094d8733f66c5414b02, type: 3}
+  animManaAttack: {fileID: 9090437642392402791, guid: 950d70cbb007e6841b3e521c063d7f18, type: 3}
+  animGuard: {fileID: 0}
+  animItem: {fileID: 0}

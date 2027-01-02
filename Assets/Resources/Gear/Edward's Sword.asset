@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Edward's Sword
   m_EditorClassIdentifier: 
   gearName: Edward's Sword
-  description: Your sword
+  description: 
   slot: 0
   icon: {fileID: 0}
   bonusHP: 0
@@ -22,5 +22,5 @@ MonoBehaviour:
   bonusSPD: 0
   bonusMP: 0
   bonusMAG: 0
-  buyPrice: 1
-  sellPrice: 1
+  buyPrice: 0
+  sellPrice: 10

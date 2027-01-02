@@ -44,8 +44,6 @@ public class ItemEntryUI : MonoBehaviour
 
     void DiscardItem()
     {
-        InventoryManager.Instance.RemoveItem(inventoryItem.itemData);
-        Debug.Log($"Discarded {inventoryItem.itemData.itemName}");
-        panel.Refresh();
+        panel.AskDiscard(inventoryItem);
     }
 }

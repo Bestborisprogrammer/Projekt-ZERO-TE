@@ -37,11 +37,18 @@ public class MenuManager : MonoBehaviour
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab) ||
+            UnityEngine.InputSystem.Keyboard.current?.escapeKey.wasPressedThisFrame == true ||
             UnityEngine.InputSystem.Keyboard.current?.backspaceKey.wasPressedThisFrame == true)
         {
             if (mainMenuConfirmPopup != null && mainMenuConfirmPopup.activeSelf)
             {
                 mainMenuConfirmPopup.SetActive(false);
+                return;
+            }
+            if (inventoryPanel.activeSelf && inventoryPanel.GetComponent<InventoryMenuPanel>() is InventoryMenuPanel inventory &&
+                inventory.HasDialog)
+            {
+                inventory.CloseTargetPanel();
                 return;
             }
             if (partyPanel.activeSelf && partyPanel.GetComponent<PartyMenuPanel>() is PartyMenuPanel party &&
@@ -83,7 +90,6 @@ public class MenuManager : MonoBehaviour
         inventoryPanel.SetActive(true);
         gearPanel.SetActive(false);
         savePanel.SetActive(false);
-        inventoryPanel.GetComponent<InventoryMenuPanel>()?.Refresh();
     }
 
     public void ShowGear()

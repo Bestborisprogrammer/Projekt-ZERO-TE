@@ -10,17 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ef5d0950940d0cf48b6ccfc6724f1421, type: 3}
-  m_Name: BasicSword
+  m_Name: CompanionSword
   m_EditorClassIdentifier: 
-  gearName: Iron Sword
-  description: A basic sword
+  gearName: Hirose's Sword
+  description: 
   slot: 0
   icon: {fileID: 0}
-  bonusHP: 1
-  bonusATK: 3
+  bonusHP: 0
+  bonusATK: 1
   bonusDEF: 1
-  bonusSPD: 1
-  bonusMP: 3
-  bonusMAG: 1
-  buyPrice: 25
-  sellPrice: 15
+  bonusSPD: 0
+  bonusMP: 0
+  bonusMAG: 0
+  buyPrice: 0
+  sellPrice: 10

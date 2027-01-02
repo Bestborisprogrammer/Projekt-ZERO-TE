@@ -53,6 +53,13 @@ public class PartyManager : MonoBehaviour
 
         foreach (var data in partyDataList)
         {
+            // Apply starting bonuses before Initialize fills HP and mana.
+            if (data.startingWeapon != null && data.startingWeapon.slot == GearSlot.Weapon &&
+                GearManager.Instance != null && !SaveManager.IsLoadingSave)
+            {
+                GearManager.Instance.GetGearFor(data.characterName).weapon = data.startingWeapon;
+            }
+
             var instance = new CharacterInstance { baseData = data };
             instance.Initialize();
             allMembers.Add(instance);

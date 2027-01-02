@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ef6ab2f2cbba5374f85f093a2f2e8fea, type: 3}
-  m_Name: TestHeal
+  m_Name: ManaCrystal
   m_EditorClassIdentifier: 
-  itemName: Potion
-  description: Restores HP
+  itemName: Mana-Crystal
+  description: Restores Mana
   icon: {fileID: 0}
-  itemType: 0
+  itemType: 3
   itemTarget: 0
   buyPrice: 20
   sellPrice: 10

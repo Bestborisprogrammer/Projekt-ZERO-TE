@@ -1,164 +1,278 @@
-﻿using UnityEngine;
+using System.Collections.Generic;
 using TMPro;
-using UnityEngine.UI;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class InventoryMenuPanel : MonoBehaviour
 {
-    [Header("Item List")]
     public Transform itemListParent;
     public GameObject itemEntryPrefab;
     public TextMeshProUGUI inventoryCountText;
-
-    [Header("Target Panel")]
     public GameObject targetPanel;
     public Transform targetParent;
     public GameObject targetMemberPrefab;
     public TextMeshProUGUI targetTitleText;
 
-    private ItemSO pendingItem;
+    [System.Serializable]
+    struct CardSprite
+    {
+        public CharacterStatsSO character;
+        public Sprite sprite;
+    }
 
-    void OnEnable() => Refresh();
+    [SerializeField] CardSprite[] cardSprites = new CardSprite[0];
+
+    internal Sprite Portrait(CharacterStatsSO character)
+    {
+        foreach (var card in cardSprites)
+            if (card.character == character && card.sprite) return card.sprite;
+        return character.portrait;
+    }
+
+    internal enum Filter { All, Weapons, Items, Gear }
+    enum Mode { List, Target, Discard }
+    internal sealed class Entry
+    {
+        public InventoryItem stack;
+        public GearStack equipment;
+        public ItemSO Item => stack?.itemData;
+        public GearSO Gear => equipment?.gear;
+        public int Count => stack?.quantity ?? equipment.quantity;
+        public string Name => Item != null ? Item.itemName : Gear.gearName;
+        public Sprite Icon => Item != null ? Item.icon : Gear.icon;
+        public string Description => Item != null ? Item.description : Gear.description;
+        public bool Usable => Item != null && Item.itemTarget == ItemTarget.Ally &&
+            (Item.itemType == ItemType.Heal || Item.itemType == ItemType.ManaRestore || Item.itemType == ItemType.Buff);
+    }
+
+    readonly List<Entry> entries = new();
+    readonly List<CharacterInstance> targets = new();
+    InventoryView view;
+    Mode mode;
+    Filter filter;
+    int index, targetIndex;
+    bool yes, actions, discard;
+    float blockedUntil;
+    int dialogFrame;
+    Entry Current => entries.Count > 0 ? entries[index] : null;
+    bool Ready => Time.unscaledTime >= blockedUntil;
+    public bool HasDialog => mode != Mode.List;
+
+    void Awake()
+    {
+        view = new InventoryView(this);
+    }
+
+    void OnEnable()
+    {
+        index = 0;
+        filter = Filter.All;
+        Refresh();
+    }
 
     public void Refresh()
     {
-        foreach (Transform child in itemListParent)
-            Destroy(child.gameObject);
+        mode = Mode.List;
+        actions = false;
+        targets.Clear();
+        entries.Clear();
+        var inventory = InventoryManager.Instance;
+        if (inventory && (filter == Filter.All || filter == Filter.Items))
+            foreach (var stack in inventory.items)
+                if (stack.itemData && stack.quantity > 0) entries.Add(new Entry { stack = stack });
 
-        foreach (var item in InventoryManager.Instance.items)
-        {
-            if (item.quantity <= 0) continue;
-            GameObject entry = Instantiate(itemEntryPrefab, itemListParent);
-            var entryUI = entry.GetComponent<ItemEntryUI>();
-            if (entryUI != null)
-                entryUI.Setup(item, this);
-        }
-
-        int count = InventoryManager.Instance.items.Count;
-        if (inventoryCountText != null)
-            inventoryCountText.text = $"Items: {count}/{InventoryManager.MaxSlots}";
-
-        if (targetPanel != null)
-            targetPanel.SetActive(false);
+        var manager = GearManager.Instance;
+        if (manager && filter != Filter.Items)
+            foreach (var stack in manager.gearInventory)
+            {
+                if (!stack.gear || stack.quantity <= 0) continue;
+                bool weapon = stack.gear.slot == GearSlot.Weapon;
+                if (filter == Filter.All || (filter == Filter.Weapons) == weapon)
+                    entries.Add(new Entry { equipment = stack });
+            }
+        index = Mathf.Clamp(index, 0, Mathf.Max(0, entries.Count - 1));
+        Draw();
     }
 
-    public void OpenTargetPanel(ItemSO item)
+    void Draw()
     {
-        if (item.itemTarget == ItemTarget.Enemy)
+        switch (mode)
         {
-            Debug.Log("[MENU] Enemy items can only be used in combat!");
-            return;
+            case Mode.List:
+                view.List(entries, index, filter, actions, discard);
+                break;
+            case Mode.Target:
+                view.Targets(Current.Item, targets, targetIndex);
+                break;
+            case Mode.Discard:
+                view.Confirm(Current.Name, yes);
+                break;
         }
+    }
 
-        pendingItem = item;
-        Debug.Log($"[MENU] Opening target panel for: {item.itemName} type:{item.itemType}");
+    internal void FilterBy(int value)
+    {
+        if (HasDialog) return;
+        filter = (Filter)((value + 4) % 4);
+        index = 0;
+        Refresh();
+    }
 
-        if (targetTitleText != null)
-            targetTitleText.text = $"Use {item.itemName} on who?";
+    internal void SelectRow(int value)
+    {
+        if (HasDialog || entries.Count == 0) return;
+        index = Mathf.Clamp(value, 0, entries.Count - 1);
+        actions = false;
+        Draw();
+    }
 
-        targetPanel.SetActive(true);
+    internal void Page(int step) => SelectRow(index + step * InventoryView.PageSize);
 
-        foreach (Transform child in targetParent)
-            Destroy(child.gameObject);
-
-        foreach (var member in PartyManager.Instance.activeParty)
-        {
-            GameObject btn = Instantiate(targetMemberPrefab, targetParent);
-
-            // FIXED: search root AND children for Button component
-            Button button = btn.GetComponent<Button>();
-            if (button == null) button = btn.GetComponentInChildren<Button>();
-
-            var tmps = btn.GetComponentsInChildren<TextMeshProUGUI>();
-
-            string statLine = "";
-            string preview = "";
-
-            if (pendingItem.itemType == ItemType.Heal)
-            {
-                int totalHeal = pendingItem.flatHeal +
-                    Mathf.RoundToInt(member.MaxHP * pendingItem.percentHeal);
-                int actual = Mathf.Min(totalHeal, member.MaxHP - member.currentHP);
-                preview = $"Heals +{actual} HP";
-                statLine = $"HP: {member.currentHP}/{member.MaxHP}";
-            }
-            else if (pendingItem.itemType == ItemType.Buff)
-            {
-                preview = $"+{pendingItem.statModifier} {pendingItem.statType} ({pendingItem.modifierDuration} turns)";
-                statLine = $"HP: {member.currentHP}/{member.MaxHP}";
-            }
-            else if (pendingItem.itemType == ItemType.ManaRestore)
-            {
-                int totalRestore = pendingItem.flatHeal;
-                int actual = Mathf.Min(totalRestore, member.MaxMana - member.currentMana);
-                preview = $"Restores +{actual} MP";
-                statLine = $"MP: {member.currentMana}/{member.MaxMana}";
-            }
-
-            if (tmps.Length > 0)
-                tmps[0].text = $"{member.Name}  Lv.{member.level}\n{statLine}\n{preview}";
-
-            Debug.Log($"[MENU] Button for {member.Name}: button null={button == null}");
-
-            if (button != null)
-            {
-                button.onClick.RemoveAllListeners();
-                var capturedMember = member;
-                button.onClick.AddListener(() =>
-                {
-                    Debug.Log($"[MENU] Button clicked for {capturedMember.Name}");
-                    UseItemOnMember(capturedMember);
-                });
-            }
-        }
+    internal void Back()
+    {
+        if (HasDialog) CloseTargetPanel();
+        else FindFirstObjectByType<MenuManager>().ShowButtonPanel();
     }
 
     public void CloseTargetPanel()
     {
-        if (targetPanel != null)
-            targetPanel.SetActive(false);
-        pendingItem = null;
+        if (HasDialog) Refresh();
     }
 
-    void UseItemOnMember(CharacterInstance member)
+    internal void Use()
     {
-        if (pendingItem == null)
-        {
-            Debug.LogError("[MENU] pendingItem is NULL!");
-            return;
-        }
+        if (Current?.Usable == true) OpenTargetPanel(Current.Item);
+    }
 
-        Debug.Log($"[MENU] Using {pendingItem.itemName} ({pendingItem.itemType}) on {member.Name}");
+    public void OpenTargetPanel(ItemSO item)
+    {
+        if (!Ready || HasDialog || !item || !PartyManager.Instance) return;
+        int row = entries.FindIndex(e => e.Item == item);
+        if (row < 0 || !entries[row].Usable || !InventoryManager.Instance.HasItem(item)) return;
+        targets.Clear();
+        foreach (var member in PartyManager.Instance.activeParty)
+            if (member != null) targets.Add(member);
+        if (targets.Count == 0) return;
+        index = row;
+        targetIndex = item.itemType == ItemType.Buff ? 0 :
+            Mathf.Max(0, targets.FindIndex(member => Recovery(item, member) > 0));
+        dialogFrame = Time.frameCount;
+        mode = Mode.Target;
+        Draw();
+    }
 
-        if (pendingItem.itemType == ItemType.Heal)
-        {
-            int totalHeal = pendingItem.flatHeal +
-                Mathf.RoundToInt(member.MaxHP * pendingItem.percentHeal);
-            totalHeal = Mathf.Max(0, totalHeal);
-            int before = member.currentHP;
-            member.currentHP = Mathf.Min(member.MaxHP, member.currentHP + totalHeal);
-            int actual = member.currentHP - before;
-            Debug.Log($"[MENU] Healed {member.Name}: +{actual} HP → {member.currentHP}/{member.MaxHP}");
-        }
-        else if (pendingItem.itemType == ItemType.Buff)
-        {
-            member.statModifiers.Add(new StatModifier(
-                pendingItem.statType,
-                pendingItem.statModifier,
-                pendingItem.modifierDuration));
-            Debug.Log($"[MENU] Buffed {member.Name}: {pendingItem.statType} +{pendingItem.statModifier}");
-        }
-        else if (pendingItem.itemType == ItemType.ManaRestore)
-        {
-            int restore = pendingItem.flatHeal;
-            int before = member.currentMana;
-            member.currentMana = Mathf.Min(member.MaxMana, member.currentMana + restore);
-            int actual = member.currentMana - before;
-            Debug.Log($"[MENU] Restored {member.Name}: +{actual} MP → {member.currentMana}/{member.MaxMana}");
-        }
+    internal static int Recovery(ItemSO item, CharacterInstance member)
+    {
+        bool hp = item.itemType == ItemType.Heal;
+        int max = hp ? member.MaxHP : member.MaxMana;
+        int missing = max - (hp ? member.currentHP : member.currentMana);
+        int amount = item.flatHeal + (hp ? Mathf.RoundToInt(max * item.percentHeal) : 0);
+        return Mathf.Clamp(amount, 0, Mathf.Max(0, missing));
+    }
 
-        InventoryManager.Instance.RemoveItem(pendingItem);
-        pendingItem = null;
-        targetPanel.SetActive(false);
+    internal void Apply(int choice)
+    {
+        if (!Ready || mode != Mode.Target || Time.frameCount == dialogFrame ||
+            choice < 0 || choice >= targets.Count) return;
+        var member = targets[choice];
+        if (!PartyManager.Instance.activeParty.Contains(member) || !Current.Usable) { Refresh(); return; }
+        var item = Current.Item;
+        int amount = item.itemType == ItemType.Buff ? 0 : Recovery(item, member);
+        if (amount == 0 && item.itemType != ItemType.Buff) return;
+
+        // Lock before changing the stack so pointer and key events cannot both commit.
+        mode = Mode.List;
+        blockedUntil = Time.unscaledTime + .3f;
+        if (InventoryManager.Instance.RemoveItem(item))
+        {
+            switch (item.itemType)
+            {
+                case ItemType.Heal: member.currentHP += amount; break;
+                case ItemType.ManaRestore: member.currentMana += amount; break;
+                case ItemType.Buff:
+                    member.statModifiers.Add(new StatModifier(item.statType, item.statModifier, item.modifierDuration));
+                    break;
+            }
+        }
         Refresh();
+    }
+
+    internal void AskDiscard(InventoryItem stack)
+    {
+        int row = entries.FindIndex(e => e.stack == stack);
+        if (row < 0 || HasDialog) return;
+        SelectRow(row);
+        AskDiscard();
+    }
+
+    internal void AskDiscard()
+    {
+        if (!Ready || HasDialog || Current == null) return;
+        yes = false;
+        dialogFrame = Time.frameCount;
+        mode = Mode.Discard;
+        Draw();
+    }
+
+    internal void Confirm(bool accept)
+    {
+        if (mode != Mode.Discard || Time.frameCount == dialogFrame) return;
+        if (accept && Ready)
+        {
+            mode = Mode.List;
+            blockedUntil = Time.unscaledTime + .3f;
+            if (Current.Item) InventoryManager.Instance.RemoveItem(Current.Item);
+            else if (GearManager.Instance.GetGearQuantity(Current.Gear) > 0)
+                GearManager.Instance.RemoveGearFromInventory(Current.Gear);
+        }
+        Refresh();
+    }
+
+    void Update()
+    {
+        var k = Keyboard.current;
+        if (k == null || k.escapeKey.wasPressedThisFrame || k.backspaceKey.wasPressedThisFrame ||
+            k.tabKey.wasPressedThisFrame) return;
+
+        int x = k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame ? -1 :
+            k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame ? 1 : 0;
+        int y = k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame ? -1 :
+            k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame ? 1 : 0;
+        bool enter = k.eKey.wasPressedThisFrame;
+        int step = x != 0 ? x : y;
+
+        if (mode == Mode.Discard)
+        {
+            if (step != 0) { yes = !yes; Draw(); }
+            else if (enter) Confirm(yes);
+        }
+        else if (mode == Mode.Target)
+        {
+            if (step != 0)
+            {
+                targetIndex = (targetIndex + targets.Count + step) % targets.Count;
+                Draw();
+            }
+            else if (enter) Apply(targetIndex);
+        }
+        else if (k.deleteKey.wasPressedThisFrame) AskDiscard();
+        else if (actions)
+        {
+            if (y != 0) SelectRow(y < 0 ? index : 0);
+            else if (x != 0 && Current.Usable) { discard = !discard; Draw(); }
+            else if (enter) { if (discard) AskDiscard(); else Use(); }
+        }
+        else if (x != 0) FilterBy((int)filter + x);
+        else if (y != 0 && Current != null)
+        {
+            if (index + y >= entries.Count)
+            {
+                actions = true;
+                discard = !Current.Usable;
+                Draw();
+            }
+            else SelectRow((index + y + entries.Count) % entries.Count);
+        }
+        else if (enter) Use();
     }
 }

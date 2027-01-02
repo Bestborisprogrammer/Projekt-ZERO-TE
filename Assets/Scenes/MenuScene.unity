@@ -3987,6 +3987,9 @@ MonoBehaviour:
   targetParent: {fileID: 688478166}
   targetMemberPrefab: {fileID: 1168283696689853460, guid: 8cbab0800cc0dc546b1e99e1a64c7552, type: 3}
   targetTitleText: {fileID: 571016941}
+  cardSprites:
+  - character: {fileID: 11400000, guid: 400d6b9354f7d4d4bbef493626fd23e3, type: 2}
+    sprite: {fileID: 6864072573161965162, guid: b56b41edfecc27044bff3812907ed852, type: 3}
 --- !u!1 &688478165
 GameObject:
   m_ObjectHideFlags: 0
