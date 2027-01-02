@@ -161,18 +161,19 @@ internal sealed class PartyMenuView
         Place(detail, 0, 0, 1, 1);
         Footer(detail, false);
         ResizeFooter(((RectTransform)root).rect);
-        // Same horizontal center as the character sprite (.035 + .21) / 2.
+        // Center the headers on their respective screen halves.
         var title = Label(detail, "Character", 32, Color.white, TextAlignmentOptions.Center);
-        Place(title.transform, .045f, .86f, .20f, .97f);
-        previous = Arrow(detail, "<", .0075f, .045f, () => cycle(-1));
-        next = Arrow(detail, ">", .20f, .2375f, () => cycle(1));
-        Place(Label(detail, "Equipment", 32, Color.white).transform, .55f, .86f, .96f, .97f);
+        Place(title.transform, .16f, .86f, .34f, .97f);
+        previous = Arrow(detail, "<", .12f, .16f, () => cycle(-1));
+        next = Arrow(detail, ">", .34f, .38f, () => cycle(1));
+        var equipment = Label(detail, "Equipment", 32, Color.white, TextAlignmentOptions.Center);
+        Place(equipment.transform, .545f, .86f, .955f, .97f);
         var stats = panel.partyStatusUI.memberInfoText;
         Style(stats, 24, Color.white, TextAlignmentOptions.Left);
-        Place(stats.transform, .225f, .15f, .535f, .85f);
+        Place(stats.transform, .22f, .15f, .49f, .85f);
         sprite = Add<Image>(detail, "Character Sprite");
         sprite.preserveAspect = true;
-        Place(sprite.transform, .035f, .25f, .21f, .75f);
+        Place(sprite.transform, .045f, .25f, .22f, .75f);
 
         for (int i = 0; i < Slots.Length; i++)
         {
@@ -180,7 +181,7 @@ internal sealed class PartyMenuView
             var row = Add<Image>(detail, slot);
             row.color = Slate;
             float top = .85f - i * .1f;
-            Place(row.transform, .55f, top - .088f, .955f, top);
+            Place(row.transform, .545f, top - .088f, .955f, top);
             Place(Label(row.transform, slot, 19, Gold).transform, .03f, .1f, .26f, .9f);
             icons[i] = Add<Image>(row.transform, "Icon");
             icons[i].preserveAspect = true;
