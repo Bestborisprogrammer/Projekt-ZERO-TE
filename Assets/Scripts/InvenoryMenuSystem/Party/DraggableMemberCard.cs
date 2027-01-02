@@ -74,6 +74,7 @@ public class DraggableMemberCard : MonoBehaviour, IBeginDragHandler, IDragHandle
 
     public void OnEndDrag(PointerEventData eventData)
     {
+        eventData.eligibleForClick = false;
         canvasGroup.alpha = 1f;
         canvasGroup.blocksRaycasts = true;
 

@@ -5,53 +5,77 @@ using TMPro;
 public class PartyMenuPanel : MonoBehaviour
 {
     [Header("Active Party Area")]
-    public Transform activePartyParent;     // Has ActivePartyDropZone
+    public Transform activePartyParent;
 
     [Header("Inactive Members Area")]
-    public Transform inactivePartyParent;   // Has InactivePartyDropZone
+    public Transform inactivePartyParent;
 
     [Header("Prefab")]
     public GameObject memberCardPrefab;
 
     [Header("Status Text")]
-    public TextMeshProUGUI statusText;      // Shows e.g. "Active: 2/4"
+    public TextMeshProUGUI statusText;
+
+    [Header("Character Details")]
+    public PartyStatusUI partyStatusUI;
 
     void OnEnable()
     {
         Refresh();
     }
 
+    void OnDisable()
+    {
+        if (partyStatusUI != null)
+            partyStatusUI.ClosePanel();
+    }
+
     public void Refresh()
     {
-        // Clear both areas
+        if (PartyManager.Instance == null) return;
+
         foreach (Transform child in activePartyParent)
             Destroy(child.gameObject);
+
         foreach (Transform child in inactivePartyParent)
             Destroy(child.gameObject);
 
         var active = PartyManager.Instance.activeParty;
         var all = PartyManager.Instance.allMembers;
 
-        // Spawn active members
         foreach (var member in active)
         {
-            GameObject card = Instantiate(memberCardPrefab, activePartyParent);
-            var dc = card.GetComponent<DraggableMemberCard>();
-            dc.Setup(member, true);
+            CreateCard(member, activePartyParent, true);
         }
 
-        // Spawn inactive members
         foreach (var member in all)
         {
             if (active.Contains(member)) continue;
-            GameObject card = Instantiate(memberCardPrefab, inactivePartyParent);
-            var dc = card.GetComponent<DraggableMemberCard>();
-            dc.Setup(member, false);
+
+            CreateCard(member, inactivePartyParent, false);
         }
 
         if (statusText != null)
             statusText.text = $"Active Party: {active.Count}/4";
+    }
 
-        Debug.Log($"Party refreshed - Active: {active.Count}, Total: {all.Count}");
+    void CreateCard(CharacterInstance member,
+        Transform parent, bool isActive)
+    {
+        GameObject card = Instantiate(memberCardPrefab, parent);
+
+        var dc = card.GetComponent<DraggableMemberCard>();
+        dc.Setup(member, isActive);
+
+        Button button = card.GetComponent<Button>();
+
+        if (button != null)
+        {
+            button.onClick.AddListener(() =>
+            {
+                if (partyStatusUI != null)
+                    partyStatusUI.ShowMember(member);
+            });
+        }
     }
 }

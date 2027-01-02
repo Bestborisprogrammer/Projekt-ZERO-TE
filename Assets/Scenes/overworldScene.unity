@@ -105788,6 +105788,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1234272649}
     m_Modifications:
+    - target: {fileID: 2527467558935267351, guid: 629ade655cff3e24ba084acd8b7ea4a0, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2527467558935267351, guid: 629ade655cff3e24ba084acd8b7ea4a0, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2527467558935267351, guid: 629ade655cff3e24ba084acd8b7ea4a0, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7732686845718881636, guid: 629ade655cff3e24ba084acd8b7ea4a0, type: 3}
       propertyPath: m_Name
       value: DialogueBox
