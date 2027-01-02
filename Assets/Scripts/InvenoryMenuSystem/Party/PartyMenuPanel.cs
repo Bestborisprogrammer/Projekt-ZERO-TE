@@ -1,81 +1,144 @@
-﻿using UnityEngine;
-using UnityEngine.UI;
+﻿using System.Collections.Generic;
 using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 public class PartyMenuPanel : MonoBehaviour
 {
-    [Header("Active Party Area")]
     public Transform activePartyParent;
-
-    [Header("Inactive Members Area")]
     public Transform inactivePartyParent;
-
-    [Header("Prefab")]
     public GameObject memberCardPrefab;
-
-    [Header("Status Text")]
     public TextMeshProUGUI statusText;
-
-    [Header("Character Details")]
     public PartyStatusUI partyStatusUI;
 
-    void OnEnable()
+    readonly List<DraggableMemberCard> cards = new();
+    // Panel-local positions only. Combat and saves keep the original activeParty order.
+    public const int SlotCount = 4;
+    readonly CharacterInstance[] slots = new CharacterInstance[SlotCount];
+    CharacterInstance selected;
+    PartyMenuView view;
+    int activeCount;
+
+    void Awake()
     {
-        Refresh();
+        view = new PartyMenuView(this, CycleCharacter);
+        partyStatusUI.ClosePanel();
     }
 
-    void OnDisable()
+    void OnEnable() => Refresh();
+    void OnRectTransformDimensionsChange() => view?.ResizeFooter(((RectTransform)transform).rect);
+    void OnDisable() => partyStatusUI.ClosePanel();
+
+    void Update()
     {
-        if (partyStatusUI != null)
-            partyStatusUI.ClosePanel();
+        var keys = Keyboard.current;
+        if (keys == null || cards.Count == 0) return;
+        if (partyStatusUI.statusPanel.activeSelf)
+        {
+            if (keys.leftArrowKey.wasPressedThisFrame) CycleCharacter(-1);
+            else if (keys.rightArrowKey.wasPressedThisFrame) CycleCharacter(1);
+            return;
+        }
+        if (cards.Exists(c => c.transform.parent != activePartyParent && c.transform.parent != inactivePartyParent))
+            return;
+        int index = cards.FindIndex(c => c.member == selected);
+        if (keys.leftArrowKey.wasPressedThisFrame || keys.aKey.wasPressedThisFrame)
+            Select((index + cards.Count - 1) % cards.Count);
+        else if (keys.rightArrowKey.wasPressedThisFrame || keys.dKey.wasPressedThisFrame)
+            Select((index + 1) % cards.Count);
+        else if ((keys.downArrowKey.wasPressedThisFrame || keys.sKey.wasPressedThisFrame) &&
+                 index < activeCount && activeCount < cards.Count)
+            Select(Mathf.Min(index + activeCount, cards.Count - 1));
+        else if ((keys.upArrowKey.wasPressedThisFrame || keys.wKey.wasPressedThisFrame) && index >= activeCount)
+            Select(Mathf.Min(index - activeCount, activeCount - 1));
+
+        if (keys.eKey.wasPressedThisFrame) Inspect(selected);
+    }
+
+    void Select(int index)
+    {
+        selected = cards[index].member;
+        foreach (var card in cards)
+            card.GetComponent<Outline>().enabled = card.member == selected;
+    }
+
+    void CycleCharacter(int direction)
+    {
+        if (cards.Count < 2) return;
+        int current = cards.FindIndex(c => c.member == selected);
+        Inspect(cards[(current + direction + cards.Count) % cards.Count].member);
+    }
+
+    void Inspect(CharacterInstance member)
+    {
+        Select(cards.FindIndex(c => c.member == member));
+        partyStatusUI.ShowMember(member);
+        view.ShowEquipment(member);
+    }
+
+    public void PositionMember(CharacterInstance member, int target)
+    {
+        int source = System.Array.IndexOf(slots, member);
+        if (source < 0)
+        {
+            // A reserve member can enter on an occupied slot if another is free.
+            source = System.Array.IndexOf(slots, null);
+            if (source < 0) return;
+        }
+        slots[source] = slots[target];
+        slots[target] = member;
+    }
+
+    void SyncSlots(List<CharacterInstance> active)
+    {
+        for (int i = 0; i < slots.Length; i++)
+            if (!active.Contains(slots[i])) slots[i] = null;
+        foreach (var member in active)
+        {
+            if (System.Array.IndexOf(slots, member) >= 0) continue;
+            int free = System.Array.IndexOf(slots, null);
+            if (free >= 0) slots[free] = member;
+        }
     }
 
     public void Refresh()
     {
-        if (PartyManager.Instance == null) return;
-
-        foreach (Transform child in activePartyParent)
-            Destroy(child.gameObject);
-
-        foreach (Transform child in inactivePartyParent)
-            Destroy(child.gameObject);
-
-        var active = PartyManager.Instance.activeParty;
-        var all = PartyManager.Instance.allMembers;
-
-        foreach (var member in active)
+        foreach (var card in cards)
         {
-            CreateCard(member, activePartyParent, true);
+            card.gameObject.SetActive(false);
+            Destroy(card.gameObject);
+        }
+        cards.Clear();
+
+        var party = PartyManager.Instance;
+        if (party == null) System.Array.Clear(slots, 0, slots.Length);
+        else SyncSlots(party.activeParty);
+        foreach (var member in slots)
+            if (member != null) CreateCard(member, true);
+        activeCount = cards.Count;
+        if (party != null)
+        {
+            foreach (var member in party.allMembers)
+                if (!party.activeParty.Contains(member)) CreateCard(member, false);
         }
 
-        foreach (var member in all)
+        view.Layout(cards, activeCount, slots);
+        if (cards.Count == 0)
         {
-            if (active.Contains(member)) continue;
-
-            CreateCard(member, inactivePartyParent, false);
+            partyStatusUI.ClosePanel();
+            return;
         }
-
-        if (statusText != null)
-            statusText.text = $"Active Party: {active.Count}/4";
+        Select(Mathf.Max(0, cards.FindIndex(c => c.member == selected)));
+        if (partyStatusUI.statusPanel.activeSelf) Inspect(selected);
     }
 
-    void CreateCard(CharacterInstance member,
-        Transform parent, bool isActive)
+    void CreateCard(CharacterInstance member, bool active)
     {
-        GameObject card = Instantiate(memberCardPrefab, parent);
-
-        var dc = card.GetComponent<DraggableMemberCard>();
-        dc.Setup(member, isActive);
-
-        Button button = card.GetComponent<Button>();
-
-        if (button != null)
-        {
-            button.onClick.AddListener(() =>
-            {
-                if (partyStatusUI != null)
-                    partyStatusUI.ShowMember(member);
-            });
-        }
+        var parent = active ? activePartyParent : inactivePartyParent;
+        var card = Instantiate(memberCardPrefab, parent).GetComponent<DraggableMemberCard>();
+        card.Setup(member, active);
+        cards.Add(card);
+        card.GetComponent<Button>().onClick.AddListener(() => Inspect(member));
     }
 }

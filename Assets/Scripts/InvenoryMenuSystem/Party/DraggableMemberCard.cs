@@ -38,7 +38,6 @@ public class DraggableMemberCard : MonoBehaviour, IBeginDragHandler, IDragHandle
         var tmp = GetComponentInChildren<TextMeshProUGUI>();
         if (tmp != null)
         {
-            bool isActive = PartyManager.Instance.activeParty.Contains(member);
             tmp.text = $"{member.Name}\nLv.{member.level}\nHP:{member.currentHP}/{member.MaxHP}";
         }
 
@@ -57,7 +56,13 @@ public class DraggableMemberCard : MonoBehaviour, IBeginDragHandler, IDragHandle
         originalIndex = transform.GetSiblingIndex();
         originalPosition = rectTransform.anchoredPosition;
 
+        eventData.eligibleForClick = false;
+        var size = rectTransform.rect.size;
+        var position = rectTransform.position;
         transform.SetParent(rootCanvas.transform, true);
+        rectTransform.anchorMin = rectTransform.anchorMax = new Vector2(.5f, .5f);
+        rectTransform.sizeDelta = size;
+        rectTransform.position = position;
         transform.SetAsLastSibling();
 
         canvasGroup.alpha = 0.7f;

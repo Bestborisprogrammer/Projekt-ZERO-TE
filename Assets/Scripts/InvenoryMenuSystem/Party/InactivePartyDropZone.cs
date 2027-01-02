@@ -23,6 +23,5 @@ public class InactivePartyDropZone : MonoBehaviour, IDropHandler
         card.transform.localPosition = Vector3.zero;
 
         Debug.Log($"{card.member.Name} moved to inactive ({active.Count} active remaining)");
-        Object.FindFirstObjectByType<PartyMenuPanel>()?.Refresh();
     }
 }

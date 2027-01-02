@@ -10,26 +10,21 @@ public class ActivePartyDropZone : MonoBehaviour, IDropHandler
 
         var active = PartyManager.Instance.activeParty;
 
-        // Already in active party
-        if (active.Contains(card.member))
+        var area = (RectTransform)transform;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                area, eventData.position, eventData.enterEventCamera, out var point)) return;
+        float fraction = Mathf.InverseLerp(area.rect.xMin, area.rect.xMax, point.x);
+        int target = Mathf.Min((int)(fraction * PartyMenuPanel.SlotCount), PartyMenuPanel.SlotCount - 1);
+        if (!active.Contains(card.member))
         {
-            card.transform.SetParent(transform);
-            return;
+            if (active.Count >= PartyMenuPanel.SlotCount) return;
+            active.Add(card.member);
         }
 
-        // Max 4 check
-        if (active.Count >= 4)
-        {
-            Debug.Log("Active party is full! Max 4 members.");
-            return;
-        }
-
-        active.Add(card.member);
+        GetComponentInParent<PartyMenuPanel>().PositionMember(card.member, target);
         card.isInActiveParty = true;
         card.transform.SetParent(transform);
         card.transform.localPosition = Vector3.zero;
 
-        Debug.Log($"{card.member.Name} added to active party ({active.Count}/4)");
-        Object.FindFirstObjectByType<PartyMenuPanel>()?.Refresh();
     }
 }

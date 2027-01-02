@@ -36,11 +36,18 @@ public class MenuManager : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab))
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab) ||
+            UnityEngine.InputSystem.Keyboard.current?.backspaceKey.wasPressedThisFrame == true)
         {
             if (mainMenuConfirmPopup != null && mainMenuConfirmPopup.activeSelf)
             {
                 mainMenuConfirmPopup.SetActive(false);
+                return;
+            }
+            if (partyPanel.activeSelf && partyPanel.GetComponent<PartyMenuPanel>() is PartyMenuPanel party &&
+                party.partyStatusUI.statusPanel.activeSelf)
+            {
+                party.partyStatusUI.ClosePanel();
                 return;
             }
             if (partyPanel.activeSelf || inventoryPanel.activeSelf ||
@@ -67,7 +74,6 @@ public class MenuManager : MonoBehaviour
         inventoryPanel.SetActive(false);
         gearPanel.SetActive(false);
         savePanel.SetActive(false);
-        partyPanel.GetComponent<PartyMenuPanel>()?.Refresh();
     }
 
     public void ShowInventory()

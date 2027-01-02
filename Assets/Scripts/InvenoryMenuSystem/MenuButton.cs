@@ -9,9 +9,6 @@ public class MenuButton : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.M))
             OpenMenu();
-
-        if (Input.GetKeyDown(KeyCode.P))
-            OpenPartyStatus();
     }
 
     void OpenMenu()
@@ -23,21 +20,21 @@ public class MenuButton : MonoBehaviour
             var movement = player.GetComponent<PlayerMovement2D>();
             if (movement != null && !movement.enabled)
             {
-                Debug.Log("[MENU] Blocked – player frozen");
+                Debug.Log("[MENU] Blocked ï¿½ player frozen");
                 return;
             }
         }
 
         if (DialogueUI.Instance != null && DialogueUI.Instance.IsDialogueOpen)
         {
-            Debug.Log("[MENU] Blocked – dialogue open");
+            Debug.Log("[MENU] Blocked ï¿½ dialogue open");
             return;
         }
 
         if (EncounterManager.CurrentEnemies != null &&
             EncounterManager.CurrentEnemies.Count > 0)
         {
-            Debug.Log("[MENU] Blocked – encounter active");
+            Debug.Log("[MENU] Blocked ï¿½ encounter active");
             return;
         }
 
@@ -52,29 +49,5 @@ public class MenuButton : MonoBehaviour
 
         // Back to simple scene replace - no more additive loading
         SceneManager.LoadScene(menuScene);
-    }
-
-    void OpenPartyStatus()
-    {
-        var player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null)
-        {
-            var movement = player.GetComponent<PlayerMovement2D>();
-            if (movement != null && !movement.enabled)
-            {
-                Debug.Log("[PARTY] Blocked – player frozen");
-                return;
-            }
-        }
-
-        if (DialogueUI.Instance != null && DialogueUI.Instance.IsDialogueOpen)
-        {
-            Debug.Log("[PARTY] Blocked – dialogue open");
-            return;
-        }
-
-        var partyStatusUI = FindFirstObjectByType<PartyStatusUI>();
-        if (partyStatusUI != null)
-            partyStatusUI.TogglePanel();
     }
 }
